@@ -1,0 +1,10 @@
+[project]
+name = "toycelltwin"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "jupyterlab>=4.6.1",
+    "matplotlib>=3.11.0",
+    "pandas>=3.0.3",
+    "pydrake>=0.2.1"
+]
