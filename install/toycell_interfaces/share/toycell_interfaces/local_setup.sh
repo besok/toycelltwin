@@ -1,0 +1,1 @@
+/home/borisz/projects/toycelltwin/build/toycell_interfaces/ament_cmake_environment_hooks/local_setup.sh

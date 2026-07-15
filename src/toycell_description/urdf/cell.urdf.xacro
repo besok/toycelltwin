@@ -1,0 +1,262 @@
+<?xml version="1.0"?>
+<robot name="toycell" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Include the robot arm macro -->
+  <xacro:include filename="$(find toycell_description)/urdf/robot.urdf.xacro"/>
+
+  <!-- Materials / Colors -->
+  <material name="light_grey">
+    <color rgba="0.8 0.8 0.8 1.0"/>
+  </material>
+  <material name="dark_grey">
+    <color rgba="0.25 0.25 0.25 1.0"/>
+  </material>
+  <material name="wood_brown">
+    <color rgba="0.59 0.43 0.31 1.0"/>
+  </material>
+  <material name="steel_blue">
+    <color rgba="0.27 0.51 0.71 1.0"/>
+  </material>
+  <material name="robot_orange">
+    <color rgba="0.95 0.43 0.13 1.0"/>
+  </material>
+  <material name="robot_blue">
+    <color rgba="0.0 0.47 0.75 1.0"/>
+  </material>
+  <material name="robot_green">
+    <color rgba="0.18 0.55 0.34 1.0"/>
+  </material>
+  <material name="robot_yellow">
+    <color rgba="0.9 0.7 0.1 1.0"/>
+  </material>
+  <material name="red">
+    <color rgba="0.8 0.1 0.1 1.0"/>
+  </material>
+  <material name="black">
+    <color rgba="0.05 0.05 0.05 1.0"/>
+  </material>
+
+  <!-- World Link -->
+  <link name="world"/>
+
+  <!-- Assembly Table Link -->
+  <link name="table">
+    <!-- Tabletop -->
+    <visual>
+      <origin xyz="0 0 0.675" rpy="0 0 0"/>
+      <geometry>
+        <box size="1.2 0.8 0.05"/>
+      </geometry>
+      <material name="wood_brown"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.675" rpy="0 0 0"/>
+      <geometry>
+        <box size="1.2 0.8 0.05"/>
+      </geometry>
+    </collision>
+    <!-- Leg 1 (Front Left) -->
+    <visual name="leg_fl">
+      <origin xyz="-0.58 -0.38 0.325" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.03" length="0.65"/>
+      </geometry>
+      <material name="dark_grey"/>
+    </visual>
+    <!-- Leg 2 (Front Right) -->
+    <visual name="leg_fr">
+      <origin xyz="0.58 -0.38 0.325" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.03" length="0.65"/>
+      </geometry>
+      <material name="dark_grey"/>
+    </visual>
+    <!-- Leg 3 (Back Left) -->
+    <visual name="leg_bl">
+      <origin xyz="-0.58 0.38 0.325" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.03" length="0.65"/>
+      </geometry>
+      <material name="dark_grey"/>
+    </visual>
+    <!-- Leg 4 (Back Right) -->
+    <visual name="leg_br">
+      <origin xyz="0.58 0.38 0.325" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.03" length="0.65"/>
+      </geometry>
+      <material name="dark_grey"/>
+    </visual>
+    <!-- Inertial property of the table -->
+    <inertial>
+      <mass value="30.0"/>
+      <origin xyz="0 0 0.35" rpy="0 0 0"/>
+      <inertia ixx="3.0" ixy="0.0" ixz="0.0" iyy="5.0" iyz="0.0" izz="6.0"/>
+    </inertial>
+  </link>
+
+  <!-- Table Joint to World -->
+  <joint name="world_to_table_joint" type="fixed">
+    <parent link="world"/>
+    <child link="table"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Mount 4 Robot Arms -->
+
+  <!-- Robot 1: Top Left (Top edge, Left side) -->
+  <xacro:toycell_robot prefix="robot1_" parent="table" color="robot_orange">
+    <origin xyz="-0.4 0.35 0.70" rpy="0 0 0"/>
+  </xacro:toycell_robot>
+
+  <!-- Robot 2: Top Right (Top edge, Right side) -->
+  <xacro:toycell_robot prefix="robot2_" parent="table" color="robot_blue">
+    <origin xyz="0.4 0.35 0.70" rpy="0 0 0"/>
+  </xacro:toycell_robot>
+
+  <!-- Robot 3: Bottom Left (Bottom edge, Left side) -->
+  <xacro:toycell_robot prefix="robot3_" parent="table" color="robot_green">
+    <origin xyz="-0.4 -0.35 0.70" rpy="0 0 3.1415"/>
+  </xacro:toycell_robot>
+
+  <!-- Robot 4: Bottom Right (Bottom edge, Right side) -->
+  <xacro:toycell_robot prefix="robot4_" parent="table" color="robot_yellow">
+    <origin xyz="0.4 -0.35 0.70" rpy="0 0 3.1415"/>
+  </xacro:toycell_robot>
+
+  <!-- Cameras (Simulated mounting poles + camera body) -->
+
+  <!-- Camera 1: Mounted at Corner 1 (Bottom Left, looking towards table center) -->
+  <link name="camera1_pole">
+    <visual>
+      <origin xyz="0 0 0.25" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.015" length="0.5"/>
+      </geometry>
+      <material name="dark_grey"/>
+    </visual>
+  </link>
+
+  <joint name="table_to_camera1_pole_joint" type="fixed">
+    <parent link="table"/>
+    <child link="camera1_pole"/>
+    <origin xyz="-0.58 -0.38 0.70" rpy="0 0 0"/>
+  </joint>
+
+  <link name="camera1_body">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.06 0.04 0.04"/>
+      </geometry>
+      <material name="black"/>
+    </visual>
+  </link>
+
+  <!-- Tilt camera to point towards table center (approx: pitch=0.6 rad, yaw=0.6 rad) -->
+  <joint name="camera1_pole_to_body_joint" type="fixed">
+    <parent link="camera1_pole"/>
+    <child link="camera1_body"/>
+    <origin xyz="0 0 0.5" rpy="0 0.6 0.588"/>
+  </joint>
+
+  <!-- Optical frame for Camera 1 (Z-forward convention for camera view) -->
+  <link name="camera1_optical_frame"/>
+  <joint name="camera1_body_to_optical_joint" type="fixed">
+    <parent link="camera1_body"/>
+    <child name="camera1_optical_frame" link="camera1_optical_frame"/>
+    <origin xyz="0 0 0" rpy="-1.5708 0 -1.5708"/>
+  </joint>
+
+  <!-- Camera 2: Mounted at Corner 2 (Top Right, looking towards table center) -->
+  <link name="camera2_pole">
+    <visual>
+      <origin xyz="0 0 0.25" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.015" length="0.5"/>
+      </geometry>
+      <material name="dark_grey"/>
+    </visual>
+  </link>
+
+  <joint name="table_to_camera2_pole_joint" type="fixed">
+    <parent link="table"/>
+    <child link="camera2_pole"/>
+    <origin xyz="0.58 0.38 0.70" rpy="0 0 0"/>
+  </joint>
+
+  <link name="camera2_body">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.06 0.04 0.04"/>
+      </geometry>
+      <material name="black"/>
+    </visual>
+  </link>
+
+  <!-- Tilt camera to point towards table center (approx: pitch=0.6 rad, yaw=3.73 rad) -->
+  <joint name="camera2_pole_to_body_joint" type="fixed">
+    <parent link="camera2_pole"/>
+    <child link="camera2_body"/>
+    <origin xyz="0 0 0.5" rpy="0 0.6 -2.553"/>
+  </joint>
+
+  <!-- Optical frame for Camera 2 (Z-forward convention for camera view) -->
+  <link name="camera2_optical_frame"/>
+  <joint name="camera2_body_to_optical_joint" type="fixed">
+    <parent link="camera2_body"/>
+    <child name="camera2_optical_frame" link="camera2_optical_frame"/>
+    <origin xyz="0 0 0" rpy="-1.5708 0 -1.5708"/>
+  </joint>
+
+  <!-- Gazebo Sim Plugins & Sensors -->
+
+  <!-- Joint State Publisher for Gazebo Sim -->
+  <gazebo>
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+      <topic>joint_states</topic>
+    </plugin>
+  </gazebo>
+
+  <!-- Camera 1 Sensor Simulation in Gazebo Sim -->
+  <gazebo reference="camera1_body">
+    <sensor type="camera" name="camera1">
+      <update_rate>10.0</update_rate>
+      <camera name="camera1">
+        <horizontal_fov>1.047</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.1</near>
+          <far>10.0</far>
+        </clip>
+      </camera>
+      <topic>camera1/image_raw</topic>
+    </sensor>
+  </gazebo>
+
+  <!-- Camera 2 Sensor Simulation in Gazebo Sim -->
+  <gazebo reference="camera2_body">
+    <sensor type="camera" name="camera2">
+      <update_rate>10.0</update_rate>
+      <camera name="camera2">
+        <horizontal_fov>1.047</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.1</near>
+          <far>10.0</far>
+        </clip>
+      </camera>
+      <topic>camera2/image_raw</topic>
+    </sensor>
+  </gazebo>
+
+</robot>

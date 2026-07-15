@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<robot name="board">
+  
+  <material name="wood_light">
+    <color rgba="0.82 0.70 0.54 1.0"/>
+  </material>
+
+  <link name="board_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <!-- Board dimensions: 40cm x 30cm x 1cm -->
+        <box size="0.4 0.3 0.01"/>
+      </geometry>
+      <material name="wood_light"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.4 0.3 0.01"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="1.5"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <inertia ixx="0.011" ixy="0.0" ixz="0.0" iyy="0.02" iyz="0.0" izz="0.031"/>
+    </inertial>
+  </link>
+
+</robot>
