@@ -1,0 +1,59 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="assembly_cell">
+
+  <xacro:include filename="table_macro.xacro"/>
+  <xacro:include filename="rail_macro.xacro"/>
+  <xacro:include filename="kuka_placeholder_macro.xacro"/>
+
+  <!-- ============ tunable cell dimensions (metres) ============ -->
+  <xacro:property name="table_length" value="2.0"/>   <!-- X -->
+  <xacro:property name="table_width"  value="1.0"/>   <!-- Y -->
+  <xacro:property name="table_height" value="0.85"/>  <!-- Z, top surface -->
+
+  <xacro:property name="rail_length"       value="2.8"/>  <!-- X, longer than table for reach -->
+  <xacro:property name="rail_cross"        value="0.08"/>
+  <xacro:property name="rail_gap"          value="0.15"/> <!-- clear gap between table edge and rail -->
+  <xacro:property name="rail_y"            value="${table_width/2.0 + rail_gap + rail_cross/2.0}"/>
+  <xacro:property name="rail_z"            value="${table_height}"/>
+
+  <xacro:property name="robot_x_offset"    value="0.6"/>  <!-- distance of each robot from rail center, +/- -->
+  <xacro:property name="robot_z_on_rail"   value="${rail_cross/2.0}"/>
+
+  <link name="world"/>
+
+  <!-- ============ assembly table, centred at the origin ============ -->
+  <xacro:table name="assembly_table"
+                length="${table_length}" width="${table_width}" height="${table_height}"
+                parent="world">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </xacro:table>
+
+  <!-- ============ rails along the two long edges ============ -->
+  <xacro:rail name="rail_top" length="${rail_length}" cross_section="${rail_cross}" parent="world">
+    <origin xyz="0 ${rail_y} ${rail_z}" rpy="0 0 0"/>
+  </xacro:rail>
+
+  <xacro:rail name="rail_bottom" length="${rail_length}" cross_section="${rail_cross}" parent="world">
+    <origin xyz="0 ${-rail_y} ${rail_z}" rpy="0 0 0"/>
+  </xacro:rail>
+
+  <!-- ============ four robots, two per rail, facing the table ============ -->
+  <!-- top rail: local +X faces -Y (toward the table) -> yaw = -90 deg -->
+  <xacro:kuka_placeholder name="robot_1" parent="rail_top_link">
+    <origin xyz="${-robot_x_offset} 0 ${robot_z_on_rail}" rpy="0 0 -1.5708"/>
+  </xacro:kuka_placeholder>
+
+  <xacro:kuka_placeholder name="robot_2" parent="rail_top_link">
+    <origin xyz="${robot_x_offset} 0 ${robot_z_on_rail}" rpy="0 0 -1.5708"/>
+  </xacro:kuka_placeholder>
+
+  <!-- bottom rail: local +X faces +Y (toward the table) -> yaw = +90 deg -->
+  <xacro:kuka_placeholder name="robot_3" parent="rail_bottom_link">
+    <origin xyz="${-robot_x_offset} 0 ${robot_z_on_rail}" rpy="0 0 1.5708"/>
+  </xacro:kuka_placeholder>
+
+  <xacro:kuka_placeholder name="robot_4" parent="rail_bottom_link">
+    <origin xyz="${robot_x_offset} 0 ${robot_z_on_rail}" rpy="0 0 1.5708"/>
+  </xacro:kuka_placeholder>
+
+</robot>

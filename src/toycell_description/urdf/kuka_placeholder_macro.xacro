@@ -1,0 +1,82 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="kuka_placeholder_templates">
+
+  <!--
+    STAND-IN for a real KUKA industrial arm. Just a base cylinder plus
+    an angled arm stub, so the cell layout, reach, and clearances can
+    be checked before a specific model is picked.
+
+    To swap in a real robot later:
+      1. Include the model's real xacro instead of this file
+         (e.g. from ros-industrial/kuka_experimental, package
+         kuka_kr16_support -> urdf/kr16_2_macro.xacro, or
+         kroshu/kuka_robot_descriptions).
+      2. Replace the <xacro:kuka_placeholder .../> call below with
+         that macro's own call (e.g. <xacro:kuka_kr16_2 .../>).
+      3. Keep the same mounting joint (parent link + origin);
+         that's the only thing cell.xacro actually depends on.
+
+    All dimensions in metres.
+
+    Usage:
+      <xacro:kuka_placeholder name="robot_1"
+                                base_radius="0.15" base_height="0.30"
+                                reach="1.20"
+                                parent="rail_top_link">
+        <origin xyz="-0.6 0 0.04" rpy="0 0 -1.5708"/>
+      </xacro:kuka_placeholder>
+  -->
+  <xacro:macro name="kuka_placeholder"
+               params="name base_radius:=0.15 base_height:=0.30 reach:=1.20
+                       color_rgba:='0.95 0.55 0.0 1.0'
+                       parent:=world *origin">
+
+    <link name="${name}_base_link">
+      <visual>
+        <origin xyz="0 0 ${base_height/2.0}" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="${base_radius}" length="${base_height}"/>
+        </geometry>
+        <material name="${name}_material">
+          <color rgba="${color_rgba}"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${base_height/2.0}" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="${base_radius}" length="${base_height}"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <mass value="15.0"/>
+        <origin xyz="0 0 ${base_height/2.0}" rpy="0 0 0"/>
+        <inertia ixx="0.2" ixy="0.0" ixz="0.0" iyy="0.2" iyz="0.0" izz="0.2"/>
+      </inertial>
+    </link>
+
+    <!-- schematic arm stub: points up and forward (+X, local frame)
+         to a rough working reach, purely so you can eyeball overlap
+         between neighbouring robots and the table -->
+    <link name="${name}_reach_link">
+      <visual>
+        <origin xyz="${reach/2.0} 0 0" rpy="0 0.6 0"/>
+        <geometry>
+          <cylinder radius="0.04" length="${reach}"/>
+        </geometry>
+        <material name="${name}_material"/>
+      </visual>
+    </link>
+    <joint name="${name}_reach_joint" type="fixed">
+      <parent link="${name}_base_link"/>
+      <child link="${name}_reach_link"/>
+      <origin xyz="0 0 ${base_height}" rpy="0 0 0"/>
+    </joint>
+
+    <joint name="${name}_mount_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="${name}_base_link"/>
+      <xacro:insert_block name="origin"/>
+    </joint>
+
+  </xacro:macro>
+</robot>

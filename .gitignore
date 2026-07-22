@@ -6,6 +6,10 @@ __pycache__/
 .Python
 build/
 dist/
+
+# --- ROS 2 / Colcon ---
+install/
+log/
 *.egg-info/
 .eggs/
 pip-wheel-metadata/

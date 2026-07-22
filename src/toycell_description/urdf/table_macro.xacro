@@ -1,0 +1,61 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="table_templates">
+
+  <!--
+    Generic assembly table. Modelled as a single solid block for now
+    (legs can be added later if you need floor clearance visualised).
+
+    All dimensions in metres.
+
+    Usage:
+      <xacro:table name="assembly_table"
+                    length="2.0" width="1.0" height="0.85"
+                    parent="world">
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+      </xacro:table>
+  -->
+  <xacro:macro name="table"
+               params="name length width height
+                       color_rgba:='0.75 0.75 0.75 1.0'
+                       parent:=world *origin">
+
+    <link name="${name}_link">
+      <visual>
+        <origin xyz="0 0 ${height/2.0}" rpy="0 0 0"/>
+        <geometry>
+          <box size="${length} ${width} ${height}"/>
+        </geometry>
+        <material name="${name}_material">
+          <color rgba="${color_rgba}"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${height/2.0}" rpy="0 0 0"/>
+        <geometry>
+          <box size="${length} ${width} ${height}"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <mass value="50.0"/>
+        <origin xyz="0 0 ${height/2.0}" rpy="0 0 0"/>
+        <inertia ixx="1.0" ixy="0.0" ixz="0.0" iyy="1.0" iyz="0.0" izz="1.0"/>
+      </inertial>
+    </link>
+
+    <!-- exposed frame at the exact tabletop surface height, useful
+         for later "place_board" missions that need a known reference -->
+    <link name="${name}_top_link"/>
+    <joint name="${name}_top_joint" type="fixed">
+      <parent link="${name}_link"/>
+      <child link="${name}_top_link"/>
+      <origin xyz="0 0 ${height}" rpy="0 0 0"/>
+    </joint>
+
+    <joint name="${name}_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="${name}_link"/>
+      <xacro:insert_block name="origin"/>
+    </joint>
+
+  </xacro:macro>
+</robot>
