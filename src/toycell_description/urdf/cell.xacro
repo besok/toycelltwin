@@ -3,7 +3,7 @@
 
   <xacro:include filename="table_macro.xacro"/>
   <xacro:include filename="rail_macro.xacro"/>
-  <xacro:include filename="kuka_placeholder_macro.xacro"/>
+  <xacro:include filename="$(find kuka_agilus_support)/urdf/kr6_r700_2_macro.xacro"/>
 
   <!-- ============ tunable cell dimensions (metres) ============ -->
   <xacro:property name="table_length" value="2.0"/>   <!-- X -->
@@ -39,21 +39,34 @@
 
   <!-- ============ four robots, two per rail, facing the table ============ -->
   <!-- top rail: local +X faces -Y (toward the table) -> yaw = -90 deg -->
-  <xacro:kuka_placeholder name="robot_1" parent="rail_top_link">
-    <origin xyz="${-robot_x_offset} 0 ${robot_z_on_rail}" rpy="0 0 -1.5708"/>
-  </xacro:kuka_placeholder>
+<xacro:kuka_kr6_r700_2_robot prefix="robot_1_" package_name="kuka_agilus_support"/>
+<joint name="robot_1_mount_joint" type="fixed">
+  <parent link="rail_top_link"/>
+  <child link="robot_1_base_link"/>
+  <origin xyz="${-robot_x_offset} 0 ${robot_z_on_rail}" rpy="0 0 -1.5708"/>
+</joint>
 
-  <xacro:kuka_placeholder name="robot_2" parent="rail_top_link">
-    <origin xyz="${robot_x_offset} 0 ${robot_z_on_rail}" rpy="0 0 -1.5708"/>
-  </xacro:kuka_placeholder>
+<!-- robot_2: top rail -->
+<xacro:kuka_kr6_r700_2_robot prefix="robot_2_" package_name="kuka_agilus_support"/>
+<joint name="robot_2_mount_joint" type="fixed">
+  <parent link="rail_top_link"/>
+  <child link="robot_2_base_link"/>
+  <origin xyz="${robot_x_offset} 0 ${robot_z_on_rail}" rpy="0 0 -1.5708"/>
+</joint>
 
-  <!-- bottom rail: local +X faces +Y (toward the table) -> yaw = +90 deg -->
-  <xacro:kuka_placeholder name="robot_3" parent="rail_bottom_link">
-    <origin xyz="${-robot_x_offset} 0 ${robot_z_on_rail}" rpy="0 0 1.5708"/>
-  </xacro:kuka_placeholder>
+<!-- robot_3: bottom rail -->
+<xacro:kuka_kr6_r700_2_robot prefix="robot_3_" package_name="kuka_agilus_support"/>
+<joint name="robot_3_mount_joint" type="fixed">
+  <parent link="rail_bottom_link"/>
+  <child link="robot_3_base_link"/>
+  <origin xyz="${-robot_x_offset} 0 ${robot_z_on_rail}" rpy="0 0 1.5708"/>
+</joint>
 
-  <xacro:kuka_placeholder name="robot_4" parent="rail_bottom_link">
-    <origin xyz="${robot_x_offset} 0 ${robot_z_on_rail}" rpy="0 0 1.5708"/>
-  </xacro:kuka_placeholder>
-
+<!-- robot_4: bottom rail -->
+<xacro:kuka_kr6_r700_2_robot prefix="robot_4_" package_name="kuka_agilus_support"/>
+<joint name="robot_4_mount_joint" type="fixed">
+  <parent link="rail_bottom_link"/>
+  <child link="robot_4_base_link"/>
+  <origin xyz="${robot_x_offset} 0 ${robot_z_on_rail}" rpy="0 0 1.5708"/>
+</joint>
 </robot>
