@@ -10,7 +10,7 @@ find_package(ament_cmake REQUIRED)
 
 # Install directories
 install(
-  DIRECTORY launch urdf rviz
+  DIRECTORY launch urdf rviz config scripts
   DESTINATION share/${PROJECT_NAME}
 )
 

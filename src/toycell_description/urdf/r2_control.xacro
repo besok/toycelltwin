@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="robot_2_control_only">
+
+  <xacro:include filename="$(find kuka_agilus_support)/urdf/kr_agilus_ros2_control_macro.xacro"/>
+  <xacro:include filename="$(find kuka_agilus_support)/urdf/kr6_r700_2_macro.xacro"/>
+  <xacro:kuka_kr6_r700_2_robot prefix="robot_2_" package_name="kuka_agilus_support"/>
+
+  <xacro:kuka_agilus_ros2_control
+      name="robot_2_control"
+      driver_version="rsi_only"
+      client_ip="0.0.0.0"
+      client_port="0"
+      mxa_client_port="0"
+      controller_ip="0.0.0.0"
+      prefix="robot_2_"
+      mode="mock"
+      use_gpio="false"
+      roundtrip_time="0"
+      verify_robot_model="false"
+      rsi_xml_config_file="">
+    <ext_axes_ros2_control_joints/>
+  </xacro:kuka_agilus_ros2_control>
+
+</robot>
