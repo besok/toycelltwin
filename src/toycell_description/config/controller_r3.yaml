@@ -1,4 +1,4 @@
-controller_manager:
+controller_manager_3:
   ros__parameters:
     update_rate: 100  # Hz
 

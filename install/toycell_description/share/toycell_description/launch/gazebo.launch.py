@@ -1,1 +1,0 @@
-/home/borisz/projects/toycelltwin/src/toycell_description/launch/gazebo.launch.py

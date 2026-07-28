@@ -1,1 +1,0 @@
-/home/borisz/projects/toycelltwin/build/toycell_interfaces/ament_cmake_core/toycell_interfacesConfig-version.cmake
