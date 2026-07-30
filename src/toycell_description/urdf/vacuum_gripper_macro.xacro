@@ -1,0 +1,79 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="vacuum_gripper_templates">
+
+  <!--
+    Vacuum gripper end effector: flat plate + 4 suction cups, for
+    picking up flat items (boards, battens).
+
+    Frame convention: link origin sits at the coupling point (matches a
+    robot's tool0), tool body extends along local +Z (the direction
+    tool0's Z axis points, per standard KUKA tool-frame convention).
+    Flip with rpy in the mounting origin if this robot's tool0 uses the
+    opposite convention.
+
+    For now this is mounted statically via a fixed joint. Once
+    tool-changing is wired up (gz sim DetachableJoint plugin), this
+    same link becomes something attached/detached at runtime instead
+    of permanently fixed; the geometry itself doesn't change.
+
+    All dimensions in metres.
+
+    Usage:
+      <xacro:vacuum_gripper name="robot_1_vacuum" parent="robot_1_tool0">
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+      </xacro:vacuum_gripper>
+  -->
+  <xacro:macro name="vacuum_gripper"
+               params="name plate_size:=0.15 plate_thickness:=0.03
+                       cup_radius:=0.02 cup_height:=0.015
+                       color_rgba:='0.15 0.15 0.15 1.0'
+                       parent:=world *origin">
+
+    <link name="${name}_link">
+      <!-- mounting plate -->
+      <visual>
+        <origin xyz="0 0 ${plate_thickness/2.0}" rpy="0 0 0"/>
+        <geometry>
+          <box size="${plate_size} ${plate_size} ${plate_thickness}"/>
+        </geometry>
+        <material name="${name}_material">
+          <color rgba="${color_rgba}"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${plate_thickness/2.0}" rpy="0 0 0"/>
+        <geometry>
+          <box size="${plate_size} ${plate_size} ${plate_thickness}"/>
+        </geometry>
+      </collision>
+
+      <!-- 4 suction cups on the underside, one per corner -->
+      <xacro:macro name="cup" params="x y">
+        <visual>
+          <origin xyz="${x} ${y} ${-cup_height/2.0}" rpy="0 0 0"/>
+          <geometry>
+            <cylinder radius="${cup_radius}" length="${cup_height}"/>
+          </geometry>
+          <material name="${name}_material"/>
+        </visual>
+      </xacro:macro>
+      <xacro:cup x="${plate_size/2.0-cup_radius*1.5}"  y="${plate_size/2.0-cup_radius*1.5}"/>
+      <xacro:cup x="${-(plate_size/2.0-cup_radius*1.5)}" y="${plate_size/2.0-cup_radius*1.5}"/>
+      <xacro:cup x="${plate_size/2.0-cup_radius*1.5}"  y="${-(plate_size/2.0-cup_radius*1.5)}"/>
+      <xacro:cup x="${-(plate_size/2.0-cup_radius*1.5)}" y="${-(plate_size/2.0-cup_radius*1.5)}"/>
+
+      <inertial>
+        <mass value="1.0"/>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <inertia ixx="0.005" ixy="0.0" ixz="0.0" iyy="0.005" iyz="0.0" izz="0.008"/>
+      </inertial>
+    </link>
+
+    <joint name="${name}_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="${name}_link"/>
+      <xacro:insert_block name="origin"/>
+    </joint>
+
+  </xacro:macro>
+</robot>

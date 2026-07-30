@@ -1,72 +1,112 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="assembly_cell">
+    <xacro:include filename="$(find toycell_description)/urdf/board_macro.xacro"/>
+    <xacro:include filename="table_macro.xacro"/>
+    <xacro:include filename="rail_macro.xacro"/>
+    <xacro:include filename="$(find kuka_agilus_support)/urdf/kr6_r700_2_macro.xacro"/>
+    <xacro:include filename="$(find toycell_description)/urdf/vacuum_gripper_macro.xacro"/>
+    <xacro:include filename="$(find toycell_description)/urdf/stapler_tool_macro.xacro"/>
 
-  <xacro:include filename="table_macro.xacro"/>
-  <xacro:include filename="rail_macro.xacro"/>
-  <xacro:include filename="$(find kuka_agilus_support)/urdf/kr6_r700_2_macro.xacro"/>
+    <!-- ============ tunable cell dimensions (metres) ============ -->
+    <xacro:property name="table_length" value="3.0"/>   <!-- X -->
+    <xacro:property name="table_width" value="1.0"/>   <!-- Y -->
+    <xacro:property name="table_height" value="0.85"/>  <!-- Z, top surface -->
+    <xacro:property name="table_height" value="0.85"/>  <!-- Z, top surface -->
 
-  <!-- ============ tunable cell dimensions (metres) ============ -->
-  <xacro:property name="table_length" value="2.0"/>   <!-- X -->
-  <xacro:property name="table_width"  value="1.0"/>   <!-- Y -->
-  <xacro:property name="table_height" value="0.85"/>  <!-- Z, top surface -->
+    <xacro:property name="board_length" value="2.8"/>   <!-- X -->
+    <xacro:property name="board_width" value="0.9"/>   <!-- Y -->
+    <xacro:property name="board_height" value="0.018"/>  <!-- Z, top surface -->
 
-  <xacro:property name="rail_length"       value="2.8"/>  <!-- X, longer than table for reach -->
-  <xacro:property name="rail_cross"        value="0.08"/>
-  <xacro:property name="rail_gap"          value="0.15"/> <!-- clear gap between table edge and rail -->
-  <xacro:property name="rail_y"            value="${table_width/2.0 + rail_gap + rail_cross/2.0}"/>
-  <xacro:property name="rail_z"            value="${table_height}"/>
+    <!-- ============ racks behind each robot pair ============ -->
+    <xacro:property name="rack_length" value="1.2"/>
+    <xacro:property name="rack_width" value="0.4"/>
+    <xacro:property name="rack_height" value="0.75"/>
+    <xacro:property name="rack_clear_y" value="${rail_y + rail_cross/2.0 + 0.2 + rack_width/2.0}"/>
 
-  <xacro:property name="robot_x_offset"    value="0.6"/>  <!-- distance of each robot from rail center, +/- -->
-  <xacro:property name="robot_z_on_rail"   value="${rail_cross/2.0}"/>
 
-  <link name="world"/>
+    <xacro:property name="rail_length" value="2.8"/>  <!-- X, longer than table for reach -->
+    <xacro:property name="rail_cross" value="0.08"/>
+    <xacro:property name="rail_gap" value="0.15"/> <!-- clear gap between table edge and rail -->
+    <xacro:property name="rail_y" value="${table_width/2.0 + rail_gap + rail_cross/2.0}"/>
+    <xacro:property name="rail_z" value="${table_height}"/>
 
-  <!-- ============ assembly table, centred at the origin ============ -->
-  <xacro:table name="assembly_table"
-                length="${table_length}" width="${table_width}" height="${table_height}"
-                parent="world">
-    <origin xyz="0 0 0" rpy="0 0 0"/>
-  </xacro:table>
+    <xacro:property name="robot_x_offset" value="0.6"/>  <!-- distance of each robot from rail center, +/- -->
+    <xacro:property name="robot_z_on_rail" value="${rail_cross/2.0}"/>
 
-  <!-- ============ rails along the two long edges ============ -->
-  <xacro:rail name="rail_top" length="${rail_length}" cross_section="${rail_cross}" parent="world">
-    <origin xyz="0 ${rail_y} ${rail_z}" rpy="0 0 0"/>
-  </xacro:rail>
+    <link name="world"/>
+    <xacro:table name="tool_rack_top"
+                 length="0.5" width="${rack_width}" height="${rack_height}"
+                 color_rgba="0.5 0.5 0.5 1.0" parent="world">
+        <origin xyz="0 ${rack_clear_y} 0" rpy="0 0 0"/>
+    </xacro:table>
+    <xacro:table name="tool_rack_bottom"
+                 length="0.5" width="${rack_width}" height="${rack_height}"
+                 color_rgba="0.5 0.5 0.5 1.0" parent="world">
+        <origin xyz="0 ${-rack_clear_y} 0" rpy="0 0 0"/>
+    </xacro:table>
+    <xacro:vacuum_gripper name="spare_vacuum_top" parent="tool_rack_top_top_link">
+        <origin xyz="-0.1 0 0" rpy="0 0 0"/>
+    </xacro:vacuum_gripper>
+    <xacro:stapler_tool name="spare_stapler_top" parent="tool_rack_top_top_link">
+        <origin xyz="0.1 0 0" rpy="1.5708 0 0"/>
+    </xacro:stapler_tool>
 
-  <xacro:rail name="rail_bottom" length="${rail_length}" cross_section="${rail_cross}" parent="world">
-    <origin xyz="0 ${-rail_y} ${rail_z}" rpy="0 0 0"/>
-  </xacro:rail>
+    <xacro:vacuum_gripper name="spare_vacuum_bottom" parent="tool_rack_bottom_top_link">
+        <origin xyz="-0.1 0 0" rpy="0 0 0"/>
+    </xacro:vacuum_gripper>
+    <xacro:stapler_tool name="spare_stapler_bottom" parent="tool_rack_bottom_top_link">
+        <origin xyz="0.1 0 0" rpy="1.5708 0 0"/>
+    </xacro:stapler_tool>
+    <!-- ============ assembly table, centred at the origin ============ -->
+    <xacro:table name="assembly_table"
+                 length="${table_length}" width="${table_width}" height="${table_height}"
+                 parent="world">
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+    </xacro:table>
+    <xacro:board name="assembly_board"
+                 length="${board_length}" width="${board_width}" thickness="${board_height}"
+                 mass="15.0" parent="assembly_table_top_link">
+        <origin xyz="0 0 ${board_height/2}" rpy="0 0 0"/>
+    </xacro:board>
+    <!-- ============ rails along the two long edges ============ -->
+    <xacro:rail name="rail_top" length="${rail_length}" cross_section="${rail_cross}" parent="world">
+        <origin xyz="0 ${rail_y} ${rail_z}" rpy="0 0 0"/>
+    </xacro:rail>
 
-  <!-- ============ four robots, two per rail, facing the table ============ -->
-  <!-- top rail: local +X faces -Y (toward the table) -> yaw = -90 deg -->
-<xacro:kuka_kr6_r700_2_robot prefix="robot_1_" package_name="kuka_agilus_support"/>
-<joint name="robot_1_mount_joint" type="fixed">
-  <parent link="rail_top_link"/>
-  <child link="robot_1_base_link"/>
-  <origin xyz="${-robot_x_offset} 0 ${robot_z_on_rail}" rpy="0 0 -1.5708"/>
-</joint>
+    <xacro:rail name="rail_bottom" length="${rail_length}" cross_section="${rail_cross}" parent="world">
+        <origin xyz="0 ${-rail_y} ${rail_z}" rpy="0 0 0"/>
+    </xacro:rail>
 
-<!-- robot_2: top rail -->
-<xacro:kuka_kr6_r700_2_robot prefix="robot_2_" package_name="kuka_agilus_support"/>
-<joint name="robot_2_mount_joint" type="fixed">
-  <parent link="rail_top_link"/>
-  <child link="robot_2_base_link"/>
-  <origin xyz="${robot_x_offset} 0 ${robot_z_on_rail}" rpy="0 0 -1.5708"/>
-</joint>
+    <!-- ============ four robots, two per rail, facing the table ============ -->
+    <!-- top rail: local +X faces -Y (toward the table) -> yaw = -90 deg -->
+    <xacro:kuka_kr6_r700_2_robot prefix="robot_1_" package_name="kuka_agilus_support"/>
+    <joint name="robot_1_mount_joint" type="fixed">
+        <parent link="rail_top_link"/>
+        <child link="robot_1_base_link"/>
+        <origin xyz="${-robot_x_offset} 0 ${robot_z_on_rail}" rpy="0 0 -1.5708"/>
+    </joint>
 
-<!-- robot_3: bottom rail -->
-<xacro:kuka_kr6_r700_2_robot prefix="robot_3_" package_name="kuka_agilus_support"/>
-<joint name="robot_3_mount_joint" type="fixed">
-  <parent link="rail_bottom_link"/>
-  <child link="robot_3_base_link"/>
-  <origin xyz="${-robot_x_offset} 0 ${robot_z_on_rail}" rpy="0 0 1.5708"/>
-</joint>
+    <!-- robot_2: top rail -->
+    <xacro:kuka_kr6_r700_2_robot prefix="robot_2_" package_name="kuka_agilus_support"/>
+    <joint name="robot_2_mount_joint" type="fixed">
+        <parent link="rail_top_link"/>
+        <child link="robot_2_base_link"/>
+        <origin xyz="${robot_x_offset} 0 ${robot_z_on_rail}" rpy="0 0 -1.5708"/>
+    </joint>
 
-<!-- robot_4: bottom rail -->
-<xacro:kuka_kr6_r700_2_robot prefix="robot_4_" package_name="kuka_agilus_support"/>
-<joint name="robot_4_mount_joint" type="fixed">
-  <parent link="rail_bottom_link"/>
-  <child link="robot_4_base_link"/>
-  <origin xyz="${robot_x_offset} 0 ${robot_z_on_rail}" rpy="0 0 1.5708"/>
-</joint>
+    <!-- robot_3: bottom rail -->
+    <xacro:kuka_kr6_r700_2_robot prefix="robot_3_" package_name="kuka_agilus_support"/>
+    <joint name="robot_3_mount_joint" type="fixed">
+        <parent link="rail_bottom_link"/>
+        <child link="robot_3_base_link"/>
+        <origin xyz="${-robot_x_offset} 0 ${robot_z_on_rail}" rpy="0 0 1.5708"/>
+    </joint>
+
+    <!-- robot_4: bottom rail -->
+    <xacro:kuka_kr6_r700_2_robot prefix="robot_4_" package_name="kuka_agilus_support"/>
+    <joint name="robot_4_mount_joint" type="fixed">
+        <parent link="rail_bottom_link"/>
+        <child link="robot_4_base_link"/>
+        <origin xyz="${robot_x_offset} 0 ${robot_z_on_rail}" rpy="0 0 1.5708"/>
+    </joint>
 </robot>

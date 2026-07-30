@@ -13,13 +13,13 @@ physical feasibility checking before a mission ever reaches a real cell.
 - Two cameras, mounted at opposite table corners.
 
 **Mission types**
-- `place_board` — pick a board from a staging pose, place it onto the
-  batten frame on the table.
+- `place_batten` — pick a batten from a rack, place it onto the
+  board frame on the table.
 - `staple_line` — trace a straight-line path (e.g. along a board/frame
   edge) and staple at intervals along it.
 
 **Mission source**
-- Missions arrive from FES pre-ordered, each already assigned to a
+- Missions arrive pre-ordered, each already assigned to a
   specific robot. This project does **not** implement scheduling —
   only mission execution, coordination, and verification.
 
@@ -41,7 +41,7 @@ physical feasibility checking before a mission ever reaches a real cell.
 
 - [ ] ROS2 workspace scaffold (packages, mission action interface).
 - [ ] Four-arm cell description (URDF/xacro) + Gazebo world.
-- [ ] `place_board` / `staple_line` mission execution via MoveIt2.
+- [ ] `place_batten` / `staple_line` mission execution via MoveIt2.
 - [ ] Lock manager (coarse zone locking).
 - [ ] Corner cameras + snapshot-on-mission-end.
 - [ ] Stubbed FES inspection callback + cell-wide e-stop.

@@ -1,0 +1,79 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="stapler_tool_templates">
+
+  <!--
+    Stapler end effector: body + narrow nose (the staple-firing tip).
+
+    Frame convention: same as vacuum_gripper; link origin at the
+    coupling point (robot's tool0), tool extends along local +Z.
+
+    All dimensions in metres.
+
+    Usage:
+      <xacro:stapler_tool name="robot_3_stapler" parent="robot_3_tool0">
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+      </xacro:stapler_tool>
+  -->
+  <xacro:macro name="stapler_tool"
+               params="name body_size:=0.09 body_length:=0.18
+                       nose_size:=0.02 nose_length:=0.06
+                       color_rgba:='0.85 0.15 0.1 1.0'
+                       parent:=world *origin">
+
+    <link name="${name}_link">
+      <!-- main body -->
+      <visual>
+        <origin xyz="0 0 ${body_length/2.0}" rpy="0 0 0"/>
+        <geometry>
+          <box size="${body_size} ${body_size} ${body_length}"/>
+        </geometry>
+        <material name="${name}_material">
+          <color rgba="${color_rgba}"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${body_length/2.0}" rpy="0 0 0"/>
+        <geometry>
+          <box size="${body_size} ${body_size} ${body_length}"/>
+        </geometry>
+      </collision>
+
+      <!-- narrow nose: where the staple actually fires from -->
+      <visual>
+        <origin xyz="0 0 ${body_length + nose_length/2.0}" rpy="0 0 0"/>
+        <geometry>
+          <box size="${nose_size} ${nose_size} ${nose_length}"/>
+        </geometry>
+        <material name="${name}_material"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${body_length + nose_length/2.0}" rpy="0 0 0"/>
+        <geometry>
+          <box size="${nose_size} ${nose_size} ${nose_length}"/>
+        </geometry>
+      </collision>
+
+      <inertial>
+        <mass value="1.5"/>
+        <origin xyz="0 0 ${body_length/2.0}" rpy="0 0 0"/>
+        <inertia ixx="0.008" ixy="0.0" ixz="0.0" iyy="0.008" iyz="0.0" izz="0.004"/>
+      </inertial>
+    </link>
+
+    <!-- exposed frame at the nose tip: the actual point that needs to
+         be aligned with a staple position during a staple_line mission -->
+    <link name="${name}_tip_link"/>
+    <joint name="${name}_tip_joint" type="fixed">
+      <parent link="${name}_link"/>
+      <child link="${name}_tip_link"/>
+      <origin xyz="0 0 ${body_length + nose_length}" rpy="0 0 0"/>
+    </joint>
+
+    <joint name="${name}_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="${name}_link"/>
+      <xacro:insert_block name="origin"/>
+    </joint>
+
+  </xacro:macro>
+</robot>

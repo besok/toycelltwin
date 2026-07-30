@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="board_templates">
+
+    <xacro:macro name="board"
+               params="name length width thickness mass:=1.0
+                       color_rgba:='0.62 0.42 0.20 1.0'
+                       parent:=world *origin">
+
+    <link name="${name}_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <box size="${length} ${width} ${thickness}"/>
+        </geometry>
+        <material name="${name}_material">
+          <color rgba="${color_rgba}"/>
+        </material>
+      </visual>
+
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <box size="${length} ${width} ${thickness}"/>
+        </geometry>
+      </collision>
+
+      <inertial>
+        <mass value="${mass}"/>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <inertia
+          ixx="${mass*(width*width+thickness*thickness)/12.0}" ixy="0.0" ixz="0.0"
+          iyy="${mass*(length*length+thickness*thickness)/12.0}" iyz="0.0"
+          izz="${mass*(length*length+width*width)/12.0}"/>
+      </inertial>
+    </link>
+
+    <joint name="${name}_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="${name}_link"/>
+      <xacro:insert_block name="origin"/>
+    </joint>
+
+  </xacro:macro>
+</robot>
