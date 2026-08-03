@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="toycell">
+
+  <!--
+    Combined SRDF for all 4 robots. kuka_kr_moveit_config's own
+    kr_arm.srdf.xacro assumes a single robot/single prefix, so instead
+    of using it directly we call its underlying macro 4 times here,
+    once per robot; the same pattern used for the URDF itself in
+    cell.xacro.
+
+    Nothing here disables collisions between different robots or
+    between robots and the environment (table/board/racks); that's
+    intentional, MoveIt should check those by default.
+  -->
+  <xacro:include filename="$(find kuka_kr_moveit_config)/srdf/kr_arm_macro.xacro"/>
+
+  <xacro:kuka_kr_arm prefix="robot_1_"/>
+  <xacro:kuka_kr_arm prefix="robot_2_"/>
+  <xacro:kuka_kr_arm prefix="robot_3_"/>
+  <xacro:kuka_kr_arm prefix="robot_4_"/>
+
+  <!-- mounting contacts: things that touch by design, not real collisions -->
+  <disable_collisions link1="robot_1_base_link" link2="rail_top_link" reason="Adjacent"/>
+  <disable_collisions link1="robot_2_base_link" link2="rail_top_link" reason="Adjacent"/>
+  <disable_collisions link1="robot_3_base_link" link2="rail_bottom_link" reason="Adjacent"/>
+  <disable_collisions link1="robot_4_base_link" link2="rail_bottom_link" reason="Adjacent"/>
+
+  <disable_collisions link1="spare_vacuum_top_link" link2="tool_rack_top_link" reason="Adjacent"/>
+  <disable_collisions link1="spare_stapler_top_link" link2="tool_rack_top_link" reason="Adjacent"/>
+  <disable_collisions link1="spare_vacuum_bottom_link" link2="tool_rack_bottom_link" reason="Adjacent"/>
+  <disable_collisions link1="spare_stapler_bottom_link" link2="tool_rack_bottom_link" reason="Adjacent"/>
+
+  <disable_collisions link1="batten_stock_1_link" link2="batten_rack_link" reason="Adjacent"/>
+  <disable_collisions link1="batten_stock_2_link" link2="batten_rack_link" reason="Adjacent"/>
+  <disable_collisions link1="batten_stock_3_link" link2="batten_rack_link" reason="Adjacent"/>
+  <disable_collisions link1="batten_stock_4_link" link2="batten_rack_link" reason="Adjacent"/>
+  <disable_collisions link1="batten_stock_5_link" link2="batten_rack_link" reason="Adjacent"/>
+
+</robot>

@@ -10,8 +10,12 @@ find_package(ament_cmake REQUIRED)
 
 # Install directories
 install(
-  DIRECTORY launch urdf rviz config scripts
+  DIRECTORY launch urdf rviz config scripts srdf
   DESTINATION share/${PROJECT_NAME}
+)
+
+install(PROGRAMS scripts/test_robot_1_move.py
+  DESTINATION lib/${PROJECT_NAME}
 )
 
 if(BUILD_TESTING)

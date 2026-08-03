@@ -1,0 +1,66 @@
+trajectory_execution:
+  allowed_execution_duration_scaling: 1.2
+  allowed_goal_duration_margin: 0.5
+  allowed_start_tolerance: 0.01
+
+moveit_controller_manager: moveit_simple_controller_manager/MoveItSimpleControllerManager
+
+moveit_simple_controller_manager:
+  controller_names:
+    - robot_1_controller
+    - robot_2_controller
+    - robot_3_controller
+    - robot_4_controller
+
+  # Each controller name here resolves to action /<name>/<action_ns> --
+  # which already matches the real action names your 4 independent
+  # controller_manager processes expose (/robot_1_controller/follow_joint_trajectory
+  # etc), so no extra namespace remapping is needed.
+
+  robot_1_controller:
+    action_ns: follow_joint_trajectory
+    type: FollowJointTrajectory
+    default: true
+    joints:
+      - robot_1_joint_1
+      - robot_1_joint_2
+      - robot_1_joint_3
+      - robot_1_joint_4
+      - robot_1_joint_5
+      - robot_1_joint_6
+
+  robot_2_controller:
+    action_ns: follow_joint_trajectory
+    type: FollowJointTrajectory
+    default: true
+    joints:
+      - robot_2_joint_1
+      - robot_2_joint_2
+      - robot_2_joint_3
+      - robot_2_joint_4
+      - robot_2_joint_5
+      - robot_2_joint_6
+
+  robot_3_controller:
+    action_ns: follow_joint_trajectory
+    type: FollowJointTrajectory
+    default: true
+    joints:
+      - robot_3_joint_1
+      - robot_3_joint_2
+      - robot_3_joint_3
+      - robot_3_joint_4
+      - robot_3_joint_5
+      - robot_3_joint_6
+
+  robot_4_controller:
+    action_ns: follow_joint_trajectory
+    type: FollowJointTrajectory
+    default: true
+    joints:
+      - robot_4_joint_1
+      - robot_4_joint_2
+      - robot_4_joint_3
+      - robot_4_joint_4
+      - robot_4_joint_5
+      - robot_4_joint_6
